@@ -1,0 +1,186 @@
+# ============================================================
+# Bitacora IT
+# WPF / .NET 10
+# ============================================================
+
+# Ignore all files by default.
+
+*
+
+# Allow directory traversal.
+
+!*/
+
+# ============================================================
+# Repository files
+# ============================================================
+
+!/.gitignore
+!/.gitattributes
+!/.editorconfig
+!/README.md
+!/LICENSE
+!/LICENSE.md
+!/CHANGELOG.md
+
+# ============================================================
+# Solution and build configuration
+# ============================================================
+
+!/*.sln
+!/*.slnx
+!/global.json
+!/Directory.Build.props
+!/Directory.Build.targets
+!/Directory.Packages.props
+
+# ============================================================
+# Application source code
+# ============================================================
+
+!/src/**/*.cs
+!/src/**/*.csproj
+!/src/**/*.xaml
+!/src/**/*.resx
+!/src/**/app.manifest
+
+# ============================================================
+# Application assets
+# ============================================================
+
+!/src/Calendario/Assets/Icons/calendario.ico
+!/src/Calendario/Assets/Icons/calendario.png
+
+# ============================================================
+# Unit tests
+# ============================================================
+
+!/tests/**/*.cs
+!/tests/**/*.csproj
+!/tests/**/*.xaml
+!/tests/**/*.resx
+
+# ============================================================
+# Documentation
+# ============================================================
+
+!/docs/**/*.md
+
+# ============================================================
+# GitHub Actions
+# ============================================================
+
+!/.github/workflows/*.yml
+!/.github/workflows/*.yaml
+
+# ============================================================
+# Visual Studio
+# ============================================================
+
+.vs/
+.vscode/
+.idea/
+
+*.user
+*.suo
+*.rsuser
+*.userosscache
+*.sln.docstates
+*.sln.DotSettings.user
+
+# ============================================================
+# Build and compilation
+# ============================================================
+
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Pp]ublish/
+[Aa]rtifacts/
+TestResults/
+
+*.exe
+*.dll
+*.pdb
+*.cache
+*.nupkg
+*.snupkg
+
+# ============================================================
+# PRIVATE CALENDAR DATA
+# ============================================================
+
+[Dd]ata/
+[Ee]ntries/
+[Nn]otes/
+[Bb]ackups/
+[Ee]xports/
+[Ii]mports/
+[Ll]ogs/
+[Tt]emp/
+[Ll]ocalSettings/
+[Ss]ignatures/
+[Uu]serData/
+
+# Daily notes
+
+*.[tT][xX][tT]
+*.[rR][tT][fF]
+
+# Legacy calendar files (yyyyMMdd)
+
+[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]
+
+# ============================================================
+# Local configuration
+# ============================================================
+
+signatures.json
+settings.json
+preferences.json
+appsettings.json
+appsettings.*.json
+*.local.json
+*.user.config
+
+# ============================================================
+# Databases
+# ============================================================
+
+*.db
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+
+# ============================================================
+# Temporary files and backups
+# ============================================================
+
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*.log
+
+# ============================================================
+# Credentials and certificates
+# ============================================================
+
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+
+# ============================================================
+# Operating system files
+# ============================================================
+
+Thumbs.db
+Desktop.ini
+.DS_Store
