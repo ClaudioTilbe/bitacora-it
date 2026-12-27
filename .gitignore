@@ -27,8 +27,8 @@
 # Solution and build configuration
 # ============================================================
 
-!/*.sln
-!/*.slnx
+!*.sln
+!*.slnx
 !/global.json
 !/Directory.Build.props
 !/Directory.Build.targets

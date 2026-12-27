@@ -1,0 +1,400 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ================================================== -->
+    <!-- Context menu separator                             -->
+    <!-- ================================================== -->
+
+    <Style x:Key="EditorMenuSeparatorStyle"
+           TargetType="Separator">
+
+        <Setter Property="Margin"
+                Value="8,4"/>
+
+        <Setter Property="Focusable"
+                Value="False"/>
+
+        <Setter Property="IsHitTestVisible"
+                Value="False"/>
+
+        <Setter Property="Template">
+
+            <Setter.Value>
+
+                <ControlTemplate TargetType="Separator">
+
+                    <Border Height="1"
+                            Background="{DynamicResource ContextMenuSeparatorBrush}"
+                            SnapsToDevicePixels="True"/>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================== -->
+    <!-- Context menu items                                 -->
+    <!-- ================================================== -->
+
+    <Style x:Key="EditorMenuItemStyle"
+           TargetType="MenuItem">
+
+        <Setter Property="Background"
+                Value="Transparent"/>
+
+        <Setter Property="Foreground"
+                Value="{DynamicResource ContextMenuForegroundBrush}"/>
+
+        <Setter Property="BorderThickness"
+                Value="0"/>
+
+        <Setter Property="FontFamily"
+                Value="Segoe UI"/>
+
+        <Setter Property="FontSize"
+                Value="13"/>
+
+        <Setter Property="FontWeight"
+                Value="Normal"/>
+
+        <Setter Property="MinHeight"
+                Value="34"/>
+
+        <Setter Property="Padding"
+                Value="10,7"/>
+
+        <Setter Property="Margin"
+                Value="0,1"/>
+
+        <Setter Property="Cursor"
+                Value="Hand"/>
+
+        <Setter Property="HorizontalContentAlignment"
+                Value="Stretch"/>
+
+        <Setter Property="VerticalContentAlignment"
+                Value="Center"/>
+
+        <Setter Property="SnapsToDevicePixels"
+                Value="True"/>
+
+        <Setter Property="Template">
+
+            <Setter.Value>
+
+                <ControlTemplate TargetType="MenuItem">
+
+                    <Grid>
+
+                        <!-- Item container -->
+
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="True">
+
+                            <Grid>
+
+                                <Grid.ColumnDefinitions>
+
+                                    <ColumnDefinition Width="26"/>
+
+                                    <ColumnDefinition Width="*"/>
+
+                                    <ColumnDefinition Width="Auto"/>
+
+                                    <ColumnDefinition Width="16"/>
+
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Item icon -->
+
+                                <ContentPresenter
+                                    x:Name="IconPresenter"
+                                    Grid.Column="0"
+                                    ContentSource="Icon"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    TextElement.Foreground="{TemplateBinding Foreground}"/>
+
+                                <!-- Item text -->
+
+                                <ContentPresenter
+                                    x:Name="HeaderPresenter"
+                                    Grid.Column="1"
+                                    ContentSource="Header"
+                                    RecognizesAccessKey="True"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    TextElement.Foreground="{TemplateBinding Foreground}"/>
+
+                                <!-- Keyboard shortcut -->
+
+                                <TextBlock
+                                    x:Name="ShortcutText"
+                                    Grid.Column="2"
+                                    Text="{TemplateBinding InputGestureText}"
+                                    FontSize="12"
+                                    Foreground="{DynamicResource ContextMenuSecondaryBrush}"
+                                    Margin="24,0,0,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"/>
+
+                                <!-- Submenu arrow -->
+
+                                <TextBlock
+                                    x:Name="SubmenuArrow"
+                                    Grid.Column="3"
+                                    Text="&#xE76C;"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    FontSize="10"
+                                    Foreground="{DynamicResource ContextMenuSecondaryBrush}"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Visibility="Collapsed"/>
+
+                            </Grid>
+
+                        </Border>
+
+                        <!-- Submenu -->
+
+                        <Popup x:Name="PART_Popup"
+                               Placement="Right"
+                               HorizontalOffset="-5"
+                               VerticalOffset="-8"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               PopupAnimation="Fade"
+                               PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                               IsOpen="{Binding IsSubmenuOpen,
+                                   RelativeSource={RelativeSource TemplatedParent},
+                                   Mode=TwoWay}">
+
+                            <Border Background="{DynamicResource ContextMenuBackgroundBrush}"
+                                    BorderBrush="{DynamicResource ContextMenuBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="5"
+                                    Margin="8"
+                                    MinWidth="180"
+                                    SnapsToDevicePixels="True"
+                                    UseLayoutRounding="True">
+
+                                <!-- Submenu shadow -->
+
+                                <Border.Effect>
+
+                                    <DropShadowEffect
+                                        Color="Black"
+                                        BlurRadius="12"
+                                        ShadowDepth="2"
+                                        Direction="270"
+                                        Opacity="0.20"/>
+
+                                </Border.Effect>
+
+                                <!-- Submenu items -->
+
+                                <ScrollViewer
+                                    MaxHeight="400"
+                                    VerticalScrollBarVisibility="Auto"
+                                    HorizontalScrollBarVisibility="Disabled"
+                                    CanContentScroll="True">
+
+              
+
+                                    <ItemsPresenter
+                                        KeyboardNavigation.DirectionalNavigation="Cycle"/>
+
+                                </ScrollViewer>
+
+                            </Border>
+
+                        </Popup>
+
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+
+                        <!-- Mouse and keyboard hover -->
+
+                        <Trigger Property="IsHighlighted"
+                                 Value="True">
+
+                            <Setter TargetName="ItemBorder"
+                                    Property="Background"
+                                    Value="{DynamicResource ContextMenuHoverBrush}"/>
+
+                        </Trigger>
+
+                        <!-- Item contains submenu -->
+
+                        <Trigger Property="HasItems"
+                                 Value="True">
+
+                            <Setter TargetName="SubmenuArrow"
+                                    Property="Visibility"
+                                    Value="Visible"/>
+
+                            <Setter TargetName="ShortcutText"
+                                    Property="Visibility"
+                                    Value="Collapsed"/>
+
+                        </Trigger>
+
+                        <!-- Submenu open -->
+
+                        <Trigger Property="IsSubmenuOpen"
+                                 Value="True">
+
+                            <Setter TargetName="ItemBorder"
+                                    Property="Background"
+                                    Value="{DynamicResource ContextMenuHoverBrush}"/>
+
+                            <Setter TargetName="SubmenuArrow"
+                                    Property="Foreground"
+                                    Value="{DynamicResource AccentBrush}"/>
+
+                        </Trigger>
+
+                        <!-- Empty keyboard shortcut -->
+
+                        <Trigger Property="InputGestureText"
+                                 Value="">
+
+                            <Setter TargetName="ShortcutText"
+                                    Property="Visibility"
+                                    Value="Collapsed"/>
+
+                        </Trigger>
+
+                        <!-- Disabled item -->
+
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource ContextMenuDisabledBrush}"/>
+
+                            <Setter Property="Cursor"
+                                    Value="Arrow"/>
+
+                            <Setter TargetName="ItemBorder"
+                                    Property="Background"
+                                    Value="Transparent"/>
+
+                            <Setter TargetName="ShortcutText"
+                                    Property="Foreground"
+                                    Value="{DynamicResource ContextMenuDisabledBrush}"/>
+
+                            <Setter TargetName="SubmenuArrow"
+                                    Property="Foreground"
+                                    Value="{DynamicResource ContextMenuDisabledBrush}"/>
+
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================== -->
+    <!-- Editor context menu                                -->
+    <!-- ================================================== -->
+
+    <Style x:Key="EditorContextMenuStyle"
+           TargetType="ContextMenu">
+
+
+
+        <Setter Property="Background"
+                Value="{DynamicResource ContextMenuBackgroundBrush}"/>
+
+        <Setter Property="Foreground"
+                Value="{DynamicResource ContextMenuForegroundBrush}"/>
+
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource ContextMenuBorderBrush}"/>
+
+        <Setter Property="BorderThickness"
+                Value="1"/>
+
+        <Setter Property="Padding"
+                Value="5"/>
+
+        <Setter Property="FontFamily"
+                Value="Segoe UI"/>
+
+        <Setter Property="FontSize"
+                Value="13"/>
+
+        <Setter Property="MinWidth"
+                Value="230"/>
+
+        <Setter Property="HasDropShadow"
+                Value="False"/>
+
+        <Setter Property="SnapsToDevicePixels"
+                Value="True"/>
+
+        <Setter Property="UseLayoutRounding"
+                Value="True"/>
+
+        <Setter Property="Template">
+
+            <Setter.Value>
+
+                <ControlTemplate TargetType="ContextMenu">
+
+                    <Border x:Name="MenuBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}"
+                            CornerRadius="10"
+                            Margin="8"
+                            SnapsToDevicePixels="True">
+
+                        <!-- Context menu shadow -->
+
+                        <Border.Effect>
+
+                            <DropShadowEffect
+                                Color="Black"
+                                BlurRadius="12"
+                                ShadowDepth="2"
+                                Direction="270"
+                                Opacity="0.20"/>
+
+                        </Border.Effect>
+
+                        <!-- Menu content -->
+
+                        <ItemsPresenter
+                            KeyboardNavigation.DirectionalNavigation="Cycle"
+                            SnapsToDevicePixels="True"/>
+
+                    </Border>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+
+        </Setter>
+
+    </Style>
+
+</ResourceDictionary>

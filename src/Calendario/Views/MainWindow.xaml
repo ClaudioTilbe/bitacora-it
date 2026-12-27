@@ -1,0 +1,122 @@
+﻿<Window x:Class="Calendario.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Calendario.Controls"
+        Title="Calendario 3.0"
+        Icon="/Assets/Icons/calendario.ico"
+        Width="900"
+        Height="800"
+        MinWidth="740"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundBrush}"
+        Foreground="{DynamicResource ForegroundBrush}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+
+        <controls:ToolbarControl x:Name="Toolbar"
+                                 Grid.Row="0"/>
+
+        <!-- Main content -->
+
+        <Grid Grid.Row="1"
+              Margin="16">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Calendar sidebar -->
+
+            <Border Grid.Column="0"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Selected date -->
+
+                    <controls:DayHeaderControl
+                        x:Name="DayHeader"
+                        Grid.Row="0"/>
+
+                    <!-- Divider -->
+
+                    <Border Grid.Row="1"
+                            Height="1"
+                            Background="{DynamicResource DividerBrush}"
+                            Margin="20,0"/>
+
+                    <!-- Monthly calendar -->
+
+                    <controls:CalendarControl
+                        x:Name="MonthlyCalendar"
+                        Grid.Row="2"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"/>
+
+                    <!-- Today shortcut -->
+
+                    <controls:TodayControl
+                        x:Name="Today"
+                        Grid.Row="3"/>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Main workspace -->
+
+            <Grid Grid.Column="2">
+
+                <!-- Note editor -->
+
+                <controls:NoteEditorControl
+                    x:Name="NoteEditor"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Visibility="Visible"/>
+
+                <!-- Search panel -->
+
+                <controls:SearchControl
+                    x:Name="SearchPanel"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Visibility="Collapsed"/>
+
+            </Grid>
+
+        </Grid>
+
+        <!-- Status bar -->
+
+        <controls:StatusBarControl
+            x:Name="StatusBar"
+            Grid.Row="2"/>
+
+    </Grid>
+
+</Window>

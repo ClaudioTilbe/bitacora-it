@@ -1,0 +1,60 @@
+﻿<UserControl x:Class="Calendario.Controls.TodayControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Button Style="{StaticResource ToolbarButtonStyle}"
+            Background="{DynamicResource HoverBrush}"
+            HorizontalContentAlignment="Stretch"
+            Margin="12"
+            Padding="12,10"
+            Click="TodayButton_Click"
+            ToolTip="Ir a la fecha actual">
+
+        <Grid>
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Calendar icon -->
+
+            <TextBlock Grid.Column="0"
+                       Text="&#xE787;"
+                       FontFamily="Segoe MDL2 Assets"
+                       FontSize="26"
+                       Foreground="{DynamicResource AccentBrush}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0"/>
+
+            <!-- Current date -->
+
+            <StackPanel Grid.Column="1"
+                        VerticalAlignment="Center">
+
+                <TextBlock Text="Hoy"
+                           FontSize="11"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+
+                <TextBlock x:Name="TodayDateText"
+                           FontSize="15"
+                           FontWeight="SemiBold"/>
+
+            </StackPanel>
+
+            <!-- Arrow -->
+
+            <TextBlock Grid.Column="2"
+                       Text="&#xE76C;"
+                       FontFamily="Segoe MDL2 Assets"
+                       FontSize="12"
+                       Foreground="{DynamicResource SecondaryForegroundBrush}"
+                       VerticalAlignment="Center"
+                       Margin="12,0,0,0"/>
+
+        </Grid>
+
+    </Button>
+
+</UserControl>

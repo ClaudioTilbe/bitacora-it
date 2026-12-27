@@ -1,0 +1,47 @@
+﻿<Application x:Class="Calendario.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="Views/MainWindow.xaml">
+
+    <Application.Resources>
+
+        <ResourceDictionary>
+
+            <ResourceDictionary.MergedDictionaries>
+
+                <!-- Default theme -->
+
+                <ResourceDictionary
+                    Source="Resources/Themes/Light.xaml"/>
+
+                <!-- Typography -->
+
+                <ResourceDictionary
+                    Source="Resources/Typography.xaml"/>
+
+                <!-- Styles -->
+
+                <ResourceDictionary
+                    Source="Resources/Styles/Buttons.xaml"/>
+
+                <ResourceDictionary
+                    Source="Resources/Styles/TextBoxes.xaml"/>
+
+                <ResourceDictionary
+                    Source="Resources/Styles/ProgressBars.xaml"/>
+
+                <ResourceDictionary Source="Resources/Styles/Search.xaml"/>
+
+                <ResourceDictionary Source="Resources/Styles/ContextMenus.xaml"/>
+
+                <ResourceDictionary Source="Resources/Styles/Calendar.xaml"/>
+
+                <ResourceDictionary Source="Resources/Styles/ScrollBars.xaml"/>
+
+            </ResourceDictionary.MergedDictionaries>
+
+        </ResourceDictionary>
+
+    </Application.Resources>
+
+</Application>

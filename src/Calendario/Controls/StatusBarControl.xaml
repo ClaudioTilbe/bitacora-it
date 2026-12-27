@@ -1,0 +1,139 @@
+﻿<UserControl x:Class="Calendario.Controls.StatusBarControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel>
+
+        <!-- Import progress panel -->
+
+        <Border x:Name="ImportPanel"
+                Visibility="Collapsed"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="12,10">
+
+            <Grid>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Import information -->
+
+                <Grid Grid.Row="0"
+                      Margin="0,0,0,8">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal">
+
+                        <TextBlock Text="&#xE8B5;"
+                                   FontFamily="Segoe MDL2 Assets"
+                                   FontSize="14"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+
+                        <TextBlock x:Name="ImportFileText"
+                                   Text="Preparando importación..."
+                                   FontSize="12"
+                                   VerticalAlignment="Center"/>
+
+                    </StackPanel>
+
+                    <TextBlock x:Name="ImportCounterText"
+                               Grid.Column="1"
+                               Text="0 / 0"
+                               FontSize="12"
+                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+
+                </Grid>
+
+                <!-- Progress bar -->
+
+                <Grid Grid.Row="1">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="55"/>
+                    </Grid.ColumnDefinitions>
+
+                    <ProgressBar x:Name="ImportProgressBar"
+                                 Grid.Column="0"
+                                 Style="{StaticResource ImportProgressBarStyle}"
+                                 VerticalAlignment="Center"/>
+
+                    <TextBlock x:Name="ImportPercentageText"
+                               Grid.Column="1"
+                               Text="0%"
+                               FontSize="12"
+                               FontWeight="Medium"
+                               TextAlignment="Right"
+                               VerticalAlignment="Center"/>
+
+                </Grid>
+
+            </Grid>
+
+        </Border>
+
+        <!-- Standard status bar -->
+
+        <Border Background="{DynamicResource StatusBarBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="12,7">
+
+            <Grid>
+
+                <!-- Connection status -->
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Left">
+
+                    <Ellipse x:Name="ConnectionIndicator"
+                             Width="7"
+                             Height="7"
+                             Fill="{DynamicResource SecondaryForegroundBrush}"
+                             VerticalAlignment="Center"
+                             Margin="0,0,7,0"/>
+
+                    <TextBlock x:Name="ConnectionText"
+                               Text="Sin inicializar"
+                               FontSize="11"
+                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+
+                </StackPanel>
+
+                <!-- Application status -->
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+
+                    <TextBlock Text="&#xE72C;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource SecondaryForegroundBrush}"
+                               Margin="0,0,7,0"/>
+
+                    <TextBlock x:Name="StatusText"
+                               Text="Listo"
+                               FontSize="11"
+                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+
+                </StackPanel>
+
+            </Grid>
+
+        </Border>
+
+    </StackPanel>
+
+</UserControl>

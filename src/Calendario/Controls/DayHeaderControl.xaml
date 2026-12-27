@@ -1,0 +1,42 @@
+﻿<UserControl x:Class="Calendario.Controls.DayHeaderControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Margin="16,22,16,22">
+
+        <!-- Month and year -->
+
+        <TextBlock x:Name="MonthYearText"
+                   FontSize="13"
+                   FontWeight="Medium"
+                   HorizontalAlignment="Center"
+                   Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+
+        <!-- Day number -->
+
+        <TextBlock x:Name="DayNumberText"
+                   FontSize="96"
+                   FontWeight="Light"
+                   HorizontalAlignment="Center"
+                   Foreground="{DynamicResource ForegroundBrush}"
+                   Margin="0,-6,0,-4"/>
+
+        <!-- Weekday -->
+
+        <Border Background="{DynamicResource HoverBrush}"
+                CornerRadius="12"
+                Padding="18,5"
+                HorizontalAlignment="Center"
+                Margin="0,4,0,0">
+
+            <TextBlock x:Name="WeekdayText"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource AccentBrush}"
+                       HorizontalAlignment="Center"/>
+
+        </Border>
+
+    </StackPanel>
+
+</UserControl>
