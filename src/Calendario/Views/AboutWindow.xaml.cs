@@ -8,8 +8,7 @@ public partial class AboutWindow : Window
 {
     #region Constants
 
-    private const string RepositoryUrl =
-        "https://github.com/ClaudioTilbe/TU-REPOSITORIO";
+    private const string RepositoryUrl = "https://github.com/ClaudioTilbe/bitacora-it";
 
     #endregion
 
