@@ -1,33 +1,105 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Project configuration -->
+
   <PropertyGroup>
+
     <OutputType>WinExe</OutputType>
+
     <TargetFramework>net10.0-windows</TargetFramework>
+
     <Nullable>enable</Nullable>
+
     <ImplicitUsings>enable</ImplicitUsings>
+
     <UseWPF>true</UseWPF>
+
     <ApplicationIcon>Assets\Icons\calendario.ico</ApplicationIcon>
+
   </PropertyGroup>
 
-  <ItemGroup>
-    <None Remove="Assets\Icons\calendario.ico" />
-    <None Remove="Assets\Icons\calendario.png" />
-  </ItemGroup>
+  <!-- Release configuration -->
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+
+    <!-- Disable debugging information -->
+
+    <DebugType>none</DebugType>
+
+    <DebugSymbols>false</DebugSymbols>
+
+    <!-- Compiler optimization -->
+
+    <Optimize>true</Optimize>
+
+    <Deterministic>true</Deterministic>
+
+    <!-- Prevent exposing local source paths -->
+
+    <PathMap>$(MSBuildProjectDirectory)=/_/Calendario</PathMap>
+
+  </PropertyGroup>
+
+  <!-- Application icons -->
 
   <ItemGroup>
-    <Folder Include="Assets\Images\" />
-    <Folder Include="Assets\Fonts\" />
-    <Folder Include="Data\" />
+
+    <None Remove="Assets\Icons\calendario.ico"/>
+
+    <None Remove="Assets\Icons\calendario.png"/>
+
   </ItemGroup>
 
+  <!-- Project directories -->
+
   <ItemGroup>
+
+    <Folder Include="Assets\Images\"/>
+
+    <Folder Include="Assets\Fonts\"/>
+
+    <Folder Include="Data\"/>
+
+  </ItemGroup>
+
+  <!-- Embedded resources -->
+
+  <ItemGroup>
+
     <Resource Include="Assets\Icons\calendario.ico">
+
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+
     </Resource>
 
     <Resource Include="Assets\Icons\calendario.png">
+
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+
     </Resource>
+
+  </ItemGroup>
+
+  <!-- Exclude private data from publication -->
+
+  <ItemGroup>
+
+    <None Update="Data\**\*">
+
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+
+    </None>
+
+    <Content Update="Data\**\*">
+
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+
+    </Content>
+
   </ItemGroup>
 
 </Project>

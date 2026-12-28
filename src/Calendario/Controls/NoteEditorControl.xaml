@@ -11,7 +11,7 @@
 
         <TextBox x:Name="Editor"
                  Style="{StaticResource NoteEditorStyle}"
-                 Padding="10, 10"
+                 Padding="12, 12"
                  Language="es-UY"
                  SpellCheck.IsEnabled="False"
                  VerticalScrollBarVisibility="Auto"

@@ -17,8 +17,6 @@ public partial class MainWindow : Window
 {
     #region Constants
 
-    private const string RepositoryUrl =
-        "https://github.com/ClaudioTilbe/TU-REPOSITORIO";
 
     #endregion
 
