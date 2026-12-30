@@ -14,8 +14,7 @@ public partial class NoteEditorControl : UserControl
 
     private bool _isUpdatingContent;
 
-    private readonly SignatureService _signatureService =
-        new();
+    private readonly SignatureService _signatureService = new();
 
     #endregion
 
@@ -35,6 +34,9 @@ public partial class NoteEditorControl : UserControl
 
         set => Editor.IsReadOnly = value;
     }
+
+    public bool HasEditorFocus =>
+        Editor.IsKeyboardFocusWithin;
 
     #endregion
 
@@ -67,29 +69,75 @@ public partial class NoteEditorControl : UserControl
 
     #region Content Management
 
-    public void SetText(string content)
+    public void SetText(
+        string content,
+        bool preservePosition = false)
     {
-        if (Editor.Text == content)
+        content ??= string.Empty;
+
+        if (preservePosition && Editor.Text == content)
             return;
+
+        int selectionStart = Editor.SelectionStart;
+
+        int selectionLength = Editor.SelectionLength;
+
+        double verticalOffset = Editor.VerticalOffset;
+
+        double horizontalOffset = Editor.HorizontalOffset;
+
+        bool undoEnabled = Editor.IsUndoEnabled;
 
         _isUpdatingContent = true;
 
         try
         {
+            // Clear undo history when loading external content.
+
+            Editor.IsUndoEnabled = false;
+
             Editor.Text = content;
 
-            // Reset caret position.
+            if (preservePosition)
+            {
+                int safeStart = Math.Min(
+                    selectionStart,
+                    Editor.Text.Length);
 
-            Editor.CaretIndex = 0;
+                int safeLength = Math.Min(
+                    selectionLength,
+                    Editor.Text.Length - safeStart);
 
-            // Reset scroll position.
+                Editor.Select(
+                    safeStart,
+                    safeLength);
 
-            Editor.ScrollToHome();
+                Editor.ScrollToVerticalOffset(
+                    verticalOffset);
+
+                Editor.ScrollToHorizontalOffset(
+                    horizontalOffset);
+            }
+            else
+            {
+                Editor.Select(0, 0);
+
+                Editor.ScrollToHome();
+            }
         }
         finally
         {
+            Editor.IsUndoEnabled = undoEnabled;
+
             _isUpdatingContent = false;
         }
+    }
+
+    public void UpdateExternalContent(string content)
+    {
+        SetText(
+            content,
+            preservePosition: true);
     }
 
     public void InsertText(string text)
@@ -100,19 +148,13 @@ public partial class NoteEditorControl : UserControl
             return;
         }
 
-        // Get the current insertion position.
-
         int position = Editor.SelectionStart;
-
-        // Replace the current selection or insert text.
 
         Editor.SelectedText = text;
 
-        // Move the caret after the inserted content.
-
-        Editor.Select(position + text.Length, 0);
-
-        // Restore editor focus.
+        Editor.Select(
+            position + text.Length,
+            0);
 
         FocusEditor();
     }
@@ -125,11 +167,7 @@ public partial class NoteEditorControl : UserControl
         object sender,
         RoutedEventArgs e)
     {
-        // Remove previously loaded signatures.
-
         InsertSignatureMenu.Items.Clear();
-
-        // Disable signature insertion in read-only mode.
 
         InsertSignatureMenu.IsEnabled = !IsReadOnly;
 
@@ -138,12 +176,8 @@ public partial class NoteEditorControl : UserControl
 
         try
         {
-            // Load the available signatures.
-
             List<Signature> signatures =
                 _signatureService.GetAll();
-
-            // Display an empty state when no signatures exist.
 
             if (signatures.Count == 0)
             {
@@ -160,8 +194,6 @@ public partial class NoteEditorControl : UserControl
 
                 return;
             }
-
-            // Create a menu item for each signature.
 
             foreach (Signature signature in signatures)
             {
@@ -182,8 +214,6 @@ public partial class NoteEditorControl : UserControl
         }
         catch (Exception ex)
         {
-            // Display an error without interrupting the editor.
-
             InsertSignatureMenu.Items.Clear();
 
             InsertSignatureMenu.Items.Add(

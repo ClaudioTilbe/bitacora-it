@@ -7,27 +7,113 @@ namespace Calendario.Controls;
 
 public partial class StatusBarControl : UserControl
 {
+    #region Initialization
+
     public StatusBarControl()
     {
         InitializeComponent();
+
+        SetConnectionStatus(
+            ConnectionStatus.NotInitialized);
     }
+
+    #endregion
 
     #region General Status
 
     public void SetConnectionStatus(bool connected)
     {
-        ConnectionText.Text = connected
-            ? "Conectado"
-            : "Desconectado";
+        SetConnectionStatus(
+            connected
+                ? ConnectionStatus.Connected
+                : ConnectionStatus.Disconnected);
+    }
+
+    public void SetConnectionStatus(ConnectionStatus status)
+    {
+        (string text, string brush) = status switch
+        {
+            ConnectionStatus.NotInitialized =>
+                ("Sin inicializar", "SecondaryForegroundBrush"),
+
+            ConnectionStatus.Connecting =>
+                ("Conectando...", "WarningBrush"),
+
+            ConnectionStatus.Connected =>
+                ("Conectado", "SuccessBrush"),
+
+            ConnectionStatus.Disconnected =>
+                ("Desconectado", "ErrorBrush"),
+
+            ConnectionStatus.ReadOnly =>
+                ("Solo lectura", "WarningBrush"),
+
+            ConnectionStatus.Locked =>
+                ("En uso", "WarningBrush"),
+
+            ConnectionStatus.Conflict =>
+                ("Conflicto", "WarningBrush"),
+
+            ConnectionStatus.Error =>
+                ("Error", "ErrorBrush"),
+
+            _ =>
+                ("Desconocido", "SecondaryForegroundBrush")
+        };
+
+        ConnectionText.Text = text;
 
         ConnectionIndicator.SetResourceReference(
             Shape.FillProperty,
-            connected ? "SuccessBrush" : "ErrorBrush");
+            brush);
     }
 
     public void SetStatus(string message)
     {
         StatusText.Text = message;
+    }
+
+    public void ShowPendingChanges()
+    {
+        SetStatus("Cambios pendientes...");
+    }
+
+    public void ShowSaving()
+    {
+        SetStatus("Guardando...");
+    }
+
+    public void ShowSaved()
+    {
+        SetConnectionStatus(
+            ConnectionStatus.Connected);
+
+        SetStatus(
+            $"Guardado a las {System.DateTime.Now:HH:mm:ss}");
+    }
+
+    public void ShowSynchronized()
+    {
+        SetConnectionStatus(
+            ConnectionStatus.Connected);
+
+        SetStatus(
+            $"Sincronizado a las {System.DateTime.Now:HH:mm:ss}");
+    }
+
+    public void ShowConflict()
+    {
+        SetConnectionStatus(
+            ConnectionStatus.Conflict);
+
+        SetStatus(
+            "Se detectaron modificaciones externas.");
+    }
+
+    public void ShowRecoverySaved()
+    {
+        SetStatus(
+            "Borrador guardado localmente.");
     }
 
     #endregion
@@ -128,8 +214,6 @@ public partial class StatusBarControl : UserControl
         ImportProgressBar.Value = 100;
 
         ImportPercentageText.Text = "100%";
-
-        ImportFileText.Text = "Búsqueda finalizada";
 
         ImportCounterText.Text =
             $"{response.TotalFiles} / {response.TotalFiles}";

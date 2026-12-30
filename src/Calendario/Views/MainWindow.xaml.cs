@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -15,16 +15,9 @@ namespace Calendario.Views;
 
 public partial class MainWindow : Window
 {
-    #region Constants
-
-
-    #endregion
-
     #region Fields
 
     private DateTime _selectedDate = DateTime.Today;
-
-    private readonly Dictionary<DateTime, string> _entries = new();
 
     private readonly FileService _fileService = new();
 
@@ -40,6 +33,14 @@ public partial class MainWindow : Window
 
     private bool _isSearchVisible;
 
+    private bool _isNavigating;
+
+    private bool _isClosing;
+
+    private bool _allowClose;
+
+    private bool _ignoreCalendarSelection;
+
     #endregion
 
     #region Initialization
@@ -48,13 +49,17 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        _synchronizationService =
+            new SynchronizationService(_fileService);
+
         RegisterEvents();
 
-        InitializeCalendar();
+        Toolbar.SetDarkMode(
+            ThemeService.IsDarkMode);
 
-        // Synchronize the theme switch with the active theme.
+        NoteEditor.IsReadOnly = true;
 
-        Toolbar.SetDarkMode(ThemeService.IsDarkMode);
+        Loaded += OnWindowLoaded;
     }
 
     private void RegisterEvents()
@@ -89,60 +94,187 @@ public partial class MainWindow : Window
 
         SearchPanel.ResultSelected += OnSearchResultSelected;
 
+        // Automatic saving.
+
+        _autoSaveService.SaveRequested +=
+            OnAutoSaveRequested;
+
+        // Synchronization.
+
+        _synchronizationService.SnapshotReceived +=
+            OnSnapshotReceived;
+
+        _synchronizationService.SynchronizationFailed +=
+            OnSynchronizationFailed;
+
         // Window events.
 
+        Activated += OnWindowActivated;
+
         Closing += OnWindowClosing;
+
+        Closed += OnWindowClosed;
     }
 
-    private void InitializeCalendar()
+    private async void OnWindowLoaded(
+        object sender,
+        RoutedEventArgs e)
     {
-        _selectedDate = DateTime.Today;
+        Loaded -= OnWindowLoaded;
 
-        MonthlyCalendar.SelectDate(_selectedDate);
-
-        DayHeader.SetDate(_selectedDate);
-
-        LoadEntry(_selectedDate);
-
-        StatusBar.SetStatus("Listo");
+        await NavigateToDateAsync(
+            DateTime.Today,
+            createIfMissing: true);
     }
 
     #endregion
 
     #region Calendar Navigation
 
-    private void OnDateSelected(
+    private async void OnDateSelected(
         object? sender,
         DateTime date)
     {
-        _selectedDate = date.Date;
+        if (_ignoreCalendarSelection)
+            return;
 
-        DayHeader.SetDate(_selectedDate);
-
-        LoadEntry(_selectedDate);
-
-        // Restore editor focus after calendar interaction.
-
-        RestoreEditorFocus();
-    }
-
-    private void OnTodayRequested(
-        object? sender,
-        EventArgs e)
-    {
-        if (_isSearchVisible)
-            CloseSearch();
-
-        if (_selectedDate == DateTime.Today)
+        if (_isNavigating ||
+            _isImporting ||
+            _isClosing)
         {
-            MonthlyCalendar.SelectDate(DateTime.Today);
-
-            RestoreEditorFocus();
+            SelectCalendarDate(_selectedDate);
 
             return;
         }
 
-        MonthlyCalendar.SelectDate(DateTime.Today);
+        if (_isSearchVisible)
+            CloseSearch();
+
+        await NavigateToDateAsync(
+            date.Date,
+            createIfMissing: date.Date == DateTime.Today);
+    }
+
+    private async void OnTodayRequested(
+        object? sender,
+        EventArgs e)
+    {
+        if (_isNavigating ||
+            _isImporting ||
+            _isClosing)
+        {
+            return;
+        }
+
+        if (_isSearchVisible)
+            CloseSearch();
+
+        await NavigateToDateAsync(
+            DateTime.Today,
+            createIfMissing: true);
+    }
+
+    private async Task<bool> NavigateToDateAsync(
+        DateTime date,
+        bool createIfMissing = false)
+    {
+        if (_isNavigating ||
+            _isClosing ||
+            _isImporting)
+        {
+            return false;
+        }
+
+        date = date.Date;
+
+        _isNavigating = true;
+
+        MonthlyCalendar.IsEnabled = false;
+
+        Today.IsEnabled = false;
+
+        NoteEditor.IsReadOnly = true;
+
+        _autoSaveService.Pause();
+
+        _synchronizationService.Stop();
+
+        try
+        {
+            // Save the current document before changing dates.
+
+            if (_currentSnapshot is not null)
+            {
+                bool saved =
+                    await SavePendingChangesAsync();
+
+                if (!saved)
+                {
+                    SelectCalendarDate(_selectedDate);
+
+                    StatusBar.SetStatus(
+                        "Resolvé los cambios pendientes antes de continuar.");
+
+                    return false;
+                }
+            }
+
+            bool loaded = await LoadEntryAsync(
+                date,
+                createIfMissing);
+
+            if (!loaded)
+            {
+                SelectCalendarDate(_selectedDate);
+
+                return false;
+            }
+
+            SelectCalendarDate(date);
+
+            return true;
+        }
+        finally
+        {
+            _isNavigating = false;
+
+            MonthlyCalendar.IsEnabled = true;
+
+            Today.IsEnabled = true;
+
+            NoteEditor.IsReadOnly =
+                _currentSnapshot is null;
+
+            if (_currentSnapshot is not null)
+            {
+                if (!_hasConflict)
+                    _autoSaveService.Resume();
+
+                if (!_synchronizationService.IsRunning)
+                {
+                    _synchronizationService.Start(
+                        _selectedDate);
+                }
+            }
+
+            RestoreEditorFocus();
+        }
+    }
+
+    private void SelectCalendarDate(DateTime date)
+    {
+        _ignoreCalendarSelection = true;
+
+        try
+        {
+            MonthlyCalendar.SelectDate(date);
+
+            DayHeader.SetDate(date);
+        }
+        finally
+        {
+            _ignoreCalendarSelection = false;
+        }
     }
 
     #endregion
@@ -151,19 +283,20 @@ public partial class MainWindow : Window
 
     private void RestoreEditorFocus()
     {
-        if (_isImporting || _isSearchVisible)
+        if (_isImporting ||
+            _isSearchVisible ||
+            _isClosing)
+        {
             return;
-
-        // Wait until WPF finishes processing calendar events.
+        }
 
         Dispatcher.BeginInvoke(
             DispatcherPriority.Background,
             new Action(() =>
             {
-                // Check the current application state again.
-
                 if (_isImporting ||
                     _isSearchVisible ||
+                    _isClosing ||
                     !IsActive ||
                     !NoteEditor.IsVisible ||
                     !NoteEditor.IsEnabled ||
@@ -178,57 +311,18 @@ public partial class MainWindow : Window
 
     #endregion
 
-    #region Note Editor
-
-    private void OnContentChanged(
-        object? sender,
-        string content)
-    {
-        _entries[_selectedDate] = content;
-
-        StatusBar.SetStatus("Cambios en memoria");
-    }
-
-    private void LoadEntry(DateTime date)
-    {
-        try
-        {
-            // Check for temporary changes in memory.
-
-            if (_entries.TryGetValue(
-                date.Date,
-                out string? content))
-            {
-                NoteEditor.SetText(content);
-
-                return;
-            }
-
-            // Read the stored text file.
-
-            content = _fileService.ReadEntry(date);
-
-            NoteEditor.SetText(content);
-        }
-        catch (Exception ex)
-        {
-            NoteEditor.SetText(string.Empty);
-
-            StatusBar.SetStatus(
-                $"Error de lectura: {ex.Message}");
-        }
-    }
-
-    #endregion
-
     #region Search
 
     private void OnSearchRequested(
         object? sender,
         EventArgs e)
     {
-        if (_isImporting)
+        if (_isImporting ||
+            _isNavigating ||
+            _isClosing)
+        {
             return;
+        }
 
         if (_isSearchVisible)
         {
@@ -265,9 +359,18 @@ public partial class MainWindow : Window
 
         StatusBar.HideSearchProgress();
 
-        StatusBar.SetStatus("Listo");
-
-        // Restore editor focus.
+        if (_hasConflict)
+        {
+            StatusBar.ShowConflict();
+        }
+        else if (_autoSaveService.HasPendingChanges)
+        {
+            StatusBar.ShowPendingChanges();
+        }
+        else
+        {
+            StatusBar.SetStatus("Listo");
+        }
 
         RestoreEditorFocus();
     }
@@ -276,8 +379,13 @@ public partial class MainWindow : Window
         object? sender,
         SearchRequest request)
     {
-        if (_isSearching || _isImporting)
+        if (_isSearching ||
+            _isImporting ||
+            _isNavigating ||
+            _isClosing)
+        {
             return;
+        }
 
         _isSearching = true;
 
@@ -295,18 +403,24 @@ public partial class MainWindow : Window
 
         try
         {
-            // Create a snapshot of unsaved entries.
-
             Dictionary<DateTime, string> pendingEntries =
-                new(_entries);
+                new();
 
-            // Dispatch progress updates to the UI thread.
+            // Include the current unsaved document.
+
+            if (_currentSnapshot is not null &&
+                _autoSaveService.HasPendingChanges)
+            {
+                pendingEntries[_selectedDate] =
+                    NoteEditor.Text;
+            }
 
             var progress = new Progress<SearchProgress>(
                 value =>
                 {
                     if (!_isSearchVisible ||
                         !_isSearching ||
+                        _isClosing ||
                         !ReferenceEquals(
                             _searchCancellation,
                             cancellation) ||
@@ -320,8 +434,6 @@ public partial class MainWindow : Window
                     StatusBar.UpdateSearchProgress(value);
                 });
 
-            // Execute search using the selected search mode.
-
             SearchResponse response =
                 await _searchService.SearchAsync(
                     request.Query,
@@ -332,9 +444,7 @@ public partial class MainWindow : Window
 
             cancellation.Token.ThrowIfCancellationRequested();
 
-            // Display results.
-
-            if (_isSearchVisible)
+            if (_isSearchVisible && !_isClosing)
             {
                 SearchPanel.ShowResults(response);
 
@@ -343,20 +453,20 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException)
         {
-            SearchPanel.ShowCancelled();
-
-            if (_isSearchVisible)
+            if (_isSearchVisible && !_isClosing)
             {
+                SearchPanel.ShowCancelled();
+
                 StatusBar.SetStatus(
                     "Búsqueda cancelada");
             }
         }
         catch (Exception ex)
         {
-            SearchPanel.ShowError(ex.Message);
-
-            if (_isSearchVisible)
+            if (_isSearchVisible && !_isClosing)
             {
+                SearchPanel.ShowError(ex.Message);
+
                 StatusBar.SetStatus(
                     "Error de búsqueda");
             }
@@ -397,31 +507,20 @@ public partial class MainWindow : Window
         CloseSearch();
     }
 
-    private void OnSearchResultSelected(
+    private async void OnSearchResultSelected(
         object? sender,
         SearchResult result)
     {
         CloseSearch();
 
-        DateTime date = result.Date.Date;
+        bool loaded = await NavigateToDateAsync(
+            result.Date.Date);
 
-        // Navigate to the selected search result.
-
-        if (_selectedDate != date)
+        if (loaded)
         {
-            MonthlyCalendar.SelectDate(date);
+            StatusBar.SetStatus(
+                $"Anotación del {result.Date:dd/MM/yyyy}");
         }
-        else
-        {
-            // Refresh the calendar when the date is already selected.
-
-            MonthlyCalendar.SelectDate(date);
-
-            LoadEntry(date);
-        }
-
-        StatusBar.SetStatus(
-            $"Anotación del {date:dd/MM/yyyy}");
     }
 
     #endregion
@@ -432,7 +531,8 @@ public partial class MainWindow : Window
         object? sender,
         EventArgs e)
     {
-        // Open the signature management window.
+        if (_isClosing || _isNavigating)
+            return;
 
         SignaturesWindow window = new()
         {
@@ -452,8 +552,6 @@ public partial class MainWindow : Window
         object? sender,
         bool darkMode)
     {
-        // Apply the selected application theme.
-
         ThemeService.ApplyTheme(darkMode);
     }
 
@@ -483,16 +581,18 @@ public partial class MainWindow : Window
         object? sender,
         EventArgs e)
     {
-        // Prevent simultaneous operations.
-
-        if (_isImporting || _isSearching)
+        if (_isImporting ||
+            _isSearching ||
+            _isNavigating ||
+            _isClosing)
+        {
             return;
-
-        // Select source directory.
+        }
 
         OpenFolderDialog dialog = new()
         {
             Title = "Seleccionar carpeta del calendario anterior",
+
             Multiselect = false
         };
 
@@ -500,8 +600,6 @@ public partial class MainWindow : Window
             return;
 
         string sourceDirectory = dialog.FolderName;
-
-        // Confirm import.
 
         MessageBoxResult confirmation = MessageBox.Show(
             this,
@@ -517,8 +615,6 @@ public partial class MainWindow : Window
         if (confirmation != MessageBoxResult.Yes)
             return;
 
-        // Close search panel before importing.
-
         if (_isSearchVisible)
             CloseSearch();
 
@@ -526,13 +622,29 @@ public partial class MainWindow : Window
 
         Toolbar.SetImportEnabled(false);
 
+        MonthlyCalendar.IsEnabled = false;
+
+        Today.IsEnabled = false;
+
         NoteEditor.IsReadOnly = true;
 
-        StatusBar.BeginImport();
+        _autoSaveService.Pause();
+
+        _synchronizationService.Stop();
 
         try
         {
-            // Dispatch progress updates to the UI thread.
+            bool saved = await SavePendingChangesAsync();
+
+            if (!saved)
+            {
+                StatusBar.SetStatus(
+                    "No se puede importar con cambios pendientes.");
+
+                return;
+            }
+
+            StatusBar.BeginImport();
 
             var progress = new Progress<ImportProgress>(
                 StatusBar.UpdateImportProgress);
@@ -544,9 +656,7 @@ public partial class MainWindow : Window
 
             StatusBar.CompleteImport(result);
 
-            LoadEntry(_selectedDate);
-
-            // Build result message.
+            await LoadEntryAsync(_selectedDate);
 
             string message =
                 $"Importación finalizada.\n\n" +
@@ -596,11 +706,23 @@ public partial class MainWindow : Window
 
             Toolbar.SetImportEnabled(true);
 
-            NoteEditor.IsReadOnly = false;
+            MonthlyCalendar.IsEnabled = true;
+
+            Today.IsEnabled = true;
+
+            NoteEditor.IsReadOnly =
+                _currentSnapshot is null;
 
             StatusBar.HideImportProgress();
 
-            // Restore editor focus after importing.
+            if (_currentSnapshot is not null)
+            {
+                if (!_hasConflict)
+                    _autoSaveService.Resume();
+
+                _synchronizationService.Start(
+                    _selectedDate);
+            }
 
             RestoreEditorFocus();
         }
@@ -610,27 +732,126 @@ public partial class MainWindow : Window
 
     #region Window Lifecycle
 
-    private void OnWindowClosing(
+    private async void OnWindowClosing(
         object? sender,
         CancelEventArgs e)
     {
-        // Prevent closing during an import.
+        if (_allowClose)
+            return;
 
-        if (_isImporting)
+        e.Cancel = true;
+
+        if (_isClosing)
+            return;
+
+        if (_isImporting ||
+            _isNavigating ||
+            _isLoadingEntry)
         {
-            e.Cancel = true;
-
             MessageBox.Show(
                 this,
-                "Debe esperar a que finalice la importación.",
-                "Importación en curso",
+                "Debe esperar a que finalice la operación actual.",
+                "Operación en curso",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
             return;
         }
 
-        // Cancel any active search.
+        _isClosing = true;
+
+        NoteEditor.IsReadOnly = true;
+
+        _autoSaveService.Pause();
+
+        _synchronizationService.Stop();
+
+        _searchCancellation?.Cancel();
+
+        try
+        {
+            bool saved = await SavePendingChangesAsync();
+
+            if (!saved)
+            {
+                bool recovered = await SaveRecoveryAsync();
+
+                if (!recovered)
+                {
+                    MessageBox.Show(
+                        this,
+                        "No se pudieron guardar las anotaciones " +
+                        "ni generar una copia local.\n\n" +
+                        "La aplicación permanecerá abierta.",
+                        "Error de guardado",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+
+                    return;
+                }
+
+                MessageBoxResult confirmation = MessageBox.Show(
+                    this,
+                    "No se pudieron guardar todos los cambios " +
+                    "en el almacenamiento compartido.\n\n" +
+                    "Se ha conservado un borrador local.\n\n" +
+                    "¿Desea cerrar la aplicación igualmente?",
+                    "Cambios pendientes",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning,
+                    MessageBoxResult.No);
+
+                if (confirmation != MessageBoxResult.Yes)
+                    return;
+            }
+
+            _allowClose = true;
+
+            // Avoid calling Close inside the original Closing event.
+
+            Dispatcher.BeginInvoke(
+                DispatcherPriority.Normal,
+                new Action(Close));
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                this,
+                $"No se pudo completar el cierre.\n\n{ex.Message}",
+                "Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            if (!_allowClose)
+            {
+                _isClosing = false;
+
+                NoteEditor.IsReadOnly =
+                    _currentSnapshot is null;
+
+                if (_currentSnapshot is not null)
+                {
+                    if (!_hasConflict)
+                        _autoSaveService.Resume();
+
+                    _synchronizationService.Start(
+                        _selectedDate);
+                }
+
+                RestoreEditorFocus();
+            }
+        }
+    }
+
+    private void OnWindowClosed(
+        object? sender,
+        EventArgs e)
+    {
+        _autoSaveService.Dispose();
+
+        _synchronizationService.Dispose();
 
         _searchCancellation?.Cancel();
     }
